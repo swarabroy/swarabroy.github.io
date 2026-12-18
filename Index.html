@@ -899,7 +899,7 @@
                     <span class="eq-bar"></span>
                     <span class="eq-bar"></span>
                 </span>
-                <span class="music-state-label" id="musicStatusText">Auto</span>
+                <span class="music-state-label" id="musicStatusText">Tap Screen</span>
             </span>
         </span>
     </button>
@@ -1131,30 +1131,27 @@
             }
         }, { passive: true });
 
-        // ================= Theme-Based Autoplay Music System =================
+        // ================= Theme-Based Real MP3 Music System =================
         const musicThemes = [
             {
                 id: "christmas",
                 name: "🎄 Christmas Vibes",
-                src: "christmas.mp3",
-                synthType: "christmas",
+                files: ["christmas.mp3", "Christmas.mp3", "christmas.mp3.mp3", "christmas.m4a", "christmas.ogg", "christmas.wav", "bgm.mp3"],
                 startMonth: 12, startDay: 10,
                 endMonth: 12, endDay: 31
             },
             {
                 id: "newyear",
                 name: "🎆 New Year Glow",
-                src: "newyear.mp3",
-                synthType: "chill",
+                files: ["newyear.mp3", "Newyear.mp3", "newyear.m4a", "bgm.mp3"],
                 startMonth: 1, startDay: 1,
                 endMonth: 1, endDay: 5
             }
-            // Add more festivals anytime:
+            // Add more festival themes anytime:
             // ,{
             //     id: "puja",
             //     name: "🪔 Puja Festive",
-            //     src: "puja.mp3",
-            //     synthType: "chill",
+            //     files: ["puja.mp3", "bgm.mp3"],
             //     startMonth: 10, startDay: 1,
             //     endMonth: 10, endDay: 15
             // }
@@ -1163,8 +1160,7 @@
         const defaultMusicTheme = {
             id: "default",
             name: "🎧 Midnight Chill",
-            src: "bgm.mp3",
-            synthType: "chill"
+            files: ["bgm.mp3", "Bgm.mp3", "music.mp3"]
         };
 
         function getActiveMusicTheme() {
@@ -1192,38 +1188,35 @@
         const musicStatusText = document.getElementById('musicStatusText');
         const musicIconCircle = document.getElementById('musicIconCircle');
 
-        bgMusic.preload = 'auto';
-        bgMusic.src = activeTheme.src;
-        bgMusic.volume = 0.35;
-        bgMusic.load();
-        musicSongName.textContent = activeTheme.name;
-
+        let fileAttemptIndex = 0;
         let isMusicPlaying = false;
         let userPausedMusic = false;
-        let useSynthFallback = false;
-        let triedCapFilename = false;
-        let audioCtx = null;
-        let synthInterval = null;
+        let audioLoadFailed = false;
+
+        musicSongName.textContent = activeTheme.name;
+        bgMusic.preload = 'auto';
+        bgMusic.volume = 0.35;
+
+        function loadThemeFile(index) {
+            if (index >= activeTheme.files.length) {
+                audioLoadFailed = true;
+                console.error('None of the audio files could be loaded:', activeTheme.files);
+                updateMusicUI(false, false, true);
+                return;
+            }
+            fileAttemptIndex = index;
+            bgMusic.src = activeTheme.files[index];
+            bgMusic.load();
+        }
 
         bgMusic.addEventListener('error', () => {
-            // Try capitalized filename once (e.g., Christmas.mp3) in case server is case-sensitive
-            if (!triedCapFilename && activeTheme.src) {
-                triedCapFilename = true;
-                const capSrc = activeTheme.src.charAt(0).toUpperCase() + activeTheme.src.slice(1);
-                if (capSrc !== activeTheme.src) {
-                    bgMusic.src = capSrc;
-                    bgMusic.load();
-                    return;
-                }
-            }
-            console.warn('Could not load audio file:', activeTheme.src, 'Falling back to built-in synth.');
-            useSynthFallback = true;
-            if (!userPausedMusic && !isMusicPlaying) {
-                tryAutoStartMusic();
-            }
+            const failedSrc = activeTheme.files[fileAttemptIndex];
+            const errCode = bgMusic.error ? bgMusic.error.code : 'unknown';
+            console.warn(`Audio load failed for "${failedSrc}" (error code: ${errCode}). Trying next fallback...`);
+            loadThemeFile(fileAttemptIndex + 1);
         });
 
-        function updateMusicUI(playing, waitingGesture = false) {
+        function updateMusicUI(playing, waitingGesture = false, hasError = false) {
             isMusicPlaying = playing;
             if (playing) {
                 musicToggleBtn.classList.add('playing');
@@ -1231,119 +1224,20 @@
                 musicIconCircle.textContent = '❚❚';
             } else {
                 musicToggleBtn.classList.remove('playing');
-                musicStatusText.textContent = waitingGesture ? 'Tap Screen' : 'Paused';
+                if (hasError) {
+                    musicStatusText.textContent = 'File Error';
+                } else {
+                    musicStatusText.textContent = waitingGesture ? 'Tap Screen' : 'Paused';
+                }
                 musicIconCircle.textContent = '▶';
             }
         }
 
-        function startThemeSynth() {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (!audioCtx) audioCtx = new AudioContext();
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
-            }
-
-            if (audioCtx.state !== 'running') {
-                return false;
-            }
-
-            if (synthInterval) return true;
-
-            if (activeTheme.synthType === 'christmas') {
-                const melody = [
-                    [659.25, 0.35], [659.25, 0.35], [659.25, 0.7],
-                    [659.25, 0.35], [659.25, 0.35], [659.25, 0.7],
-                    [659.25, 0.35], [783.99, 0.35], [523.25, 0.5], [587.33, 0.25], [659.25, 1.0],
-                    [698.46, 0.35], [698.46, 0.35], [698.46, 0.45], [698.46, 0.25],
-                    [698.46, 0.35], [659.25, 0.35], [659.25, 0.35], [659.25, 0.25],
-                    [659.25, 0.35], [587.33, 0.35], [587.33, 0.35], [659.25, 0.35], [587.33, 0.6], [783.99, 0.8]
-                ];
-                let idx = 0;
-
-                const scheduleNextNote = () => {
-                    if (!isMusicPlaying || !audioCtx || audioCtx.state !== 'running') return;
-                    const [freq, dur] = melody[idx % melody.length];
-                    idx++;
-
-                    const now = audioCtx.currentTime;
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(freq, now);
-
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.exponentialRampToValueAtTime(0.04, now + 0.04);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.9);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now);
-                    osc.stop(now + dur);
-
-                    synthInterval = setTimeout(scheduleNextNote, dur * 1000);
-                };
-                scheduleNextNote();
-            } else {
-                const chords = [
-                    [261.63, 329.63, 392.00, 493.88],
-                    [220.00, 261.63, 329.63, 392.00],
-                    [174.61, 220.00, 261.63, 329.63],
-                    [196.00, 246.94, 293.66, 329.63]
-                ];
-                let step = 0;
-
-                const playChord = () => {
-                    if (!isMusicPlaying || !audioCtx || audioCtx.state !== 'running') return;
-                    const now = audioCtx.currentTime;
-                    const notes = chords[step % chords.length];
-                    step++;
-
-                    notes.forEach((freq) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(freq, now);
-
-                        gain.gain.setValueAtTime(0.0001, now);
-                        gain.gain.exponentialRampToValueAtTime(0.025, now + 0.8);
-                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
-
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(now);
-                        osc.stop(now + 3.2);
-                    });
-                };
-
-                playChord();
-                synthInterval = setInterval(playChord, 3000);
-            }
-            return true;
-        }
-
-        function stopThemeSynth() {
-            clearInterval(synthInterval);
-            clearTimeout(synthInterval);
-            synthInterval = null;
-            if (audioCtx && audioCtx.state === 'running') {
-                audioCtx.suspend();
-            }
-        }
-
         async function playBackgroundMusic() {
-            if (useSynthFallback) {
-                isMusicPlaying = true;
-                const started = startThemeSynth();
-                if (started) {
-                    updateMusicUI(true);
-                    return true;
-                } else {
-                    isMusicPlaying = false;
-                    updateMusicUI(false, true);
-                    return false;
-                }
+            if (audioLoadFailed) {
+                loadThemeFile(0);
+                audioLoadFailed = false;
             }
-
             try {
                 bgMusic.muted = false;
                 bgMusic.volume = 0.35;
@@ -1351,25 +1245,25 @@
                 updateMusicUI(true);
                 return true;
             } catch (err) {
-                // Only fall back to synth if the file itself is unsupported/broken (NOT when autoplay is just blocked)
-                if (err.name === 'NotSupportedError' || bgMusic.error) {
-                    useSynthFallback = true;
-                    return playBackgroundMusic();
+                if (err.name === 'NotAllowedError') {
+                    // Browser blocked unmuted autoplay until user taps/clicks anywhere
+                    updateMusicUI(false, true);
+                    return false;
                 }
-                // Autoplay blocked by browser until first user tap/click: keep MP3 ready and pre-play muted
-                try {
-                    bgMusic.muted = true;
-                    await bgMusic.play();
-                } catch (e) {}
-                updateMusicUI(false, true);
+                if (err.name === 'NotSupportedError') {
+                    console.warn(`Unsupported source "${activeTheme.files[fileAttemptIndex]}". Trying next...`);
+                    loadThemeFile(fileAttemptIndex + 1);
+                    if (!audioLoadFailed) {
+                        return playBackgroundMusic();
+                    }
+                }
                 return false;
             }
         }
 
         function pauseBackgroundMusic() {
-            updateMusicUI(false, false);
             bgMusic.pause();
-            stopThemeSynth();
+            updateMusicUI(false, false);
         }
 
         function removeUnlockListeners() {
@@ -1386,14 +1280,6 @@
             if (success) {
                 removeUnlockListeners();
             }
-        }
-
-        function tryAutoStartMusic() {
-            playBackgroundMusic().then((started) => {
-                if (started) {
-                    removeUnlockListeners();
-                }
-            });
         }
 
         ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(evt => {
@@ -1413,9 +1299,11 @@
             }
         });
 
-        // Attempt automatic playback immediately on page load
-        window.addEventListener('DOMContentLoaded', tryAutoStartMusic);
-        tryAutoStartMusic();
+        // Load and attempt automatic playback once on startup
+        loadThemeFile(0);
+        playBackgroundMusic().then((started) => {
+            if (started) removeUnlockListeners();
+        });
 
         // Custom Cursor - Only runs if cursor elements are visible (desktop)
         const cursor = document.getElementById('cursor');
