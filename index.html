@@ -767,9 +767,7 @@
 
     <header class="fb-hero">
         <div class="cover-video-container">
-            <video autoplay muted loop playsinline class="cover-video">
-                <source src="loop.mp4" type="video/mp4">
-            </video>
+            <video id="coverVideo" autoplay muted loop playsinline class="cover-video"></video>
             <div class="cover-overlay"></div>
         </div>
         
@@ -915,6 +913,53 @@
     </footer>
 
     <script>
+        // ================= Shared Date Range Matcher =================
+        function isDateInRange(theme) {
+            const today = new Date();
+            const m = today.getMonth() + 1;
+            const d = today.getDate();
+            const mmdd = m * 100 + d;
+            const start = theme.startMonth * 100 + theme.startDay;
+            const end = theme.endMonth * 100 + theme.endDay;
+            return start <= end ? (mmdd >= start && mmdd <= end) : (mmdd >= start || mmdd <= end);
+        }
+
+        // ================= Theme-Based Cover Background Video =================
+        const videoThemes = [
+            {
+                id: "christmas",
+                files: ["christmasloop.mp4", "Christmasloop.mp4", "loop.mp4"],
+                startMonth: 12, startDay: 10,
+                endMonth: 12, endDay: 31
+            }
+            // Add more seasonal background video loops anytime:
+            // ,{
+            //     id: "newyear",
+            //     files: ["newyearloop.mp4", "loop.mp4"],
+            //     startMonth: 1, startDay: 1,
+            //     endMonth: 1, endDay: 5
+            // }
+        ];
+        const defaultVideoFiles = ["loop.mp4"];
+
+        const activeVideoTheme = videoThemes.find(isDateInRange);
+        const videoFiles = activeVideoTheme ? activeVideoTheme.files : defaultVideoFiles;
+        const coverVideoEl = document.getElementById('coverVideo');
+        let videoAttemptIndex = 0;
+
+        function loadCoverVideo(index) {
+            if (index >= videoFiles.length) return;
+            videoAttemptIndex = index;
+            coverVideoEl.src = videoFiles[index];
+            coverVideoEl.load();
+            coverVideoEl.play().catch(() => {});
+        }
+
+        coverVideoEl.addEventListener('error', () => {
+            loadCoverVideo(videoAttemptIndex + 1);
+        });
+        loadCoverVideo(0);
+
         // Generate Slider with 1.png to 24.png
         const sliderTrack = document.getElementById('sliderTrack');
         let slidesHTML = '';
@@ -1163,25 +1208,7 @@
             files: ["bgm.mp3", "Bgm.mp3", "music.mp3"]
         };
 
-        function getActiveMusicTheme() {
-            const today = new Date();
-            const m = today.getMonth() + 1;
-            const d = today.getDate();
-            const mmdd = m * 100 + d;
-
-            for (const theme of musicThemes) {
-                const start = theme.startMonth * 100 + theme.startDay;
-                const end = theme.endMonth * 100 + theme.endDay;
-                if (start <= end) {
-                    if (mmdd >= start && mmdd <= end) return theme;
-                } else {
-                    if (mmdd >= start || mmdd <= end) return theme;
-                }
-            }
-            return defaultMusicTheme;
-        }
-
-        const activeTheme = getActiveMusicTheme();
+        const activeTheme = musicThemes.find(isDateInRange) || defaultMusicTheme;
         const bgMusic = document.getElementById('bgMusic');
         const musicToggleBtn = document.getElementById('musicToggleBtn');
         const musicSongName = document.getElementById('musicSongName');
@@ -1246,7 +1273,6 @@
                 return true;
             } catch (err) {
                 if (err.name === 'NotAllowedError') {
-                    // Browser blocked unmuted autoplay until user taps/clicks anywhere
                     updateMusicUI(false, true);
                     return false;
                 }
