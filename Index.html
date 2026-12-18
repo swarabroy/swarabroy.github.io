@@ -742,7 +742,7 @@
 <body id="home">
 
     <!-- Theme-Based Background Music Audio -->
-    <audio id="bgMusic" autoplay loop preload="auto"></audio>
+    <audio id="bgMusic" loop preload="auto"></audio>
 
     <div id="cursor"></div>
     <div id="cursor-follower"></div>
@@ -1192,17 +1192,31 @@
         const musicStatusText = document.getElementById('musicStatusText');
         const musicIconCircle = document.getElementById('musicIconCircle');
 
+        bgMusic.preload = 'auto';
         bgMusic.src = activeTheme.src;
         bgMusic.volume = 0.35;
+        bgMusic.load();
         musicSongName.textContent = activeTheme.name;
 
         let isMusicPlaying = false;
         let userPausedMusic = false;
         let useSynthFallback = false;
+        let triedCapFilename = false;
         let audioCtx = null;
         let synthInterval = null;
 
         bgMusic.addEventListener('error', () => {
+            // Try capitalized filename once (e.g., Christmas.mp3) in case server is case-sensitive
+            if (!triedCapFilename && activeTheme.src) {
+                triedCapFilename = true;
+                const capSrc = activeTheme.src.charAt(0).toUpperCase() + activeTheme.src.slice(1);
+                if (capSrc !== activeTheme.src) {
+                    bgMusic.src = capSrc;
+                    bgMusic.load();
+                    return;
+                }
+            }
+            console.warn('Could not load audio file:', activeTheme.src, 'Falling back to built-in synth.');
             useSynthFallback = true;
             if (!userPausedMusic && !isMusicPlaying) {
                 tryAutoStartMusic();
@@ -1230,7 +1244,7 @@
             }
 
             if (audioCtx.state !== 'running') {
-                return false; // Browser still blocking until first gesture
+                return false;
             }
 
             if (synthInterval) return true;
@@ -1337,11 +1351,12 @@
                 updateMusicUI(true);
                 return true;
             } catch (err) {
-                if (bgMusic.error || bgMusic.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+                // Only fall back to synth if the file itself is unsupported/broken (NOT when autoplay is just blocked)
+                if (err.name === 'NotSupportedError' || bgMusic.error) {
                     useSynthFallback = true;
                     return playBackgroundMusic();
                 }
-                // Autoplay blocked by browser: pre-start silently muted so first tap unmutes instantly!
+                // Autoplay blocked by browser until first user tap/click: keep MP3 ready and pre-play muted
                 try {
                     bgMusic.muted = true;
                     await bgMusic.play();
@@ -1365,7 +1380,6 @@
 
         async function unlockAudioOnFirstGesture(e) {
             if (userPausedMusic || isMusicPlaying) return;
-            // Let the music button's own click handler toggle it cleanly
             if (e.target && e.target.closest && e.target.closest('#musicToggleBtn')) return;
 
             const success = await playBackgroundMusic();
