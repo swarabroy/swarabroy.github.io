@@ -24,6 +24,7 @@
             --glass: rgba(255, 255, 255, 0.05);
             --neon-shadow: 0 0 25px rgba(0, 242, 254, 0.8);
             --neon-border: rgba(0, 242, 254, 0.6);
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         * {
@@ -47,7 +48,7 @@
             line-height: 1.6;
         }
 
-        /* ================= Animated Blurred Background ================= */
+        /* ================= Animated Blurred Background (Faster) ================= */
         .bg-blobs {
             position: fixed;
             top: 0; left: 0;
@@ -58,24 +59,24 @@
         .blob {
             position: absolute;
             border-radius: 50%;
-            filter: blur(120px); 
-            opacity: 0.3; 
-            animation: float-blobs 20s infinite alternate ease-in-out;
+            filter: blur(110px); 
+            opacity: 0.34; 
+            animation: float-blobs 10s infinite alternate ease-in-out;
         }
         .blob-1 { width: 500px; height: 500px; background: var(--primary); top: -100px; left: -100px; }
-        .blob-2 { width: 600px; height: 600px; background: #3b82f6; bottom: -150px; right: -100px; animation-delay: -5s; animation-duration: 25s; }
-        .blob-3 { width: 450px; height: 450px; background: var(--secondary); top: 40%; left: 30%; animation-delay: -10s; animation-duration: 30s; }
+        .blob-2 { width: 600px; height: 600px; background: #3b82f6; bottom: -150px; right: -100px; animation-delay: -3s; animation-duration: 12s; }
+        .blob-3 { width: 450px; height: 450px; background: var(--secondary); top: 40%; left: 30%; animation-delay: -6s; animation-duration: 14s; }
 
         @keyframes float-blobs {
             0% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(150px, 100px) scale(1.1); }
-            100% { transform: translate(-100px, 200px) scale(0.9); }
+            50% { transform: translate(160px, 110px) scale(1.15); }
+            100% { transform: translate(-110px, 190px) scale(0.92); }
         }
 
         /* Custom Cursor */
         #cursor, #cursor-follower { position: fixed; border-radius: 50%; pointer-events: none; z-index: 9999; }
         #cursor { width: 10px; height: 10px; background: var(--primary); box-shadow: 0 0 10px var(--primary); }
-        #cursor-follower { width: 36px; height: 36px; border: 2px solid var(--primary); transition: 0.15s; }
+        #cursor-follower { width: 36px; height: 36px; border: 2px solid var(--primary); transition: 0.12s var(--spring); }
 
         /* Hide cursor on mobile/touch screens */
         @media (hover: none) and (pointer: coarse) {
@@ -84,23 +85,30 @@
 
         .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 
-        /* ================= Navigation Bar ================= */
+        /* ================= Compact Centered Navigation Bar ================= */
         .navbar {
             position: fixed;
-            top: 20px; left: 50%; transform: translateX(-50%);
-            width: 90%; max-width: 800px;
-            background: rgba(3, 7, 18, 0.7); backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 50px;
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 30px; z-index: 1000; box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            top: 14px; left: 50%; transform: translateX(-50%);
+            width: max-content; max-width: 92vw;
+            background: rgba(3, 7, 18, 0.78); backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 50px;
+            display: flex; justify-content: center; align-items: center;
+            padding: 7px 16px; z-index: 1000; box-shadow: 0 5px 20px rgba(0,0,0,0.5);
         }
-        .nav-logo { font-size: 1.5rem; font-weight: bold; color: var(--primary); text-decoration: none; }
-        .nav-links { display: flex; gap: 15px; list-style: none; }
+        .nav-links {
+            display: flex; justify-content: center; align-items: center;
+            gap: 4px; list-style: none; flex-wrap: wrap;
+        }
         .nav-links li a {
-            color: #cbd5e1; text-decoration: none; font-weight: 600; font-size: 0.95rem;
-            transition: 0.3s; padding: 5px 10px; border-radius: 10px;
+            color: #cbd5e1; text-decoration: none; font-weight: 600; font-size: 0.78rem;
+            transition: all 0.3s var(--spring); padding: 4px 10px; border-radius: 20px;
+            display: inline-block;
         }
-        .nav-links li a:hover { color: #fff; background: var(--glass); text-shadow: 0 0 10px var(--primary); }
+        .nav-links li a:hover {
+            color: #030712; background: var(--primary);
+            box-shadow: 0 0 14px rgba(0, 242, 254, 0.7);
+            transform: translateY(-3px) scale(1.1) rotate(-2deg);
+        }
 
         /* ================= Facebook Style Hero Section ================= */
         .fb-hero { width: 100%; position: relative; padding-bottom: 50px; }
@@ -123,7 +131,7 @@
             width: 100%;
             padding: 0 15px;
         }
-       /* ================= FULLY FIXED PROFILE CIRCLE ================= */
+        /* ================= FULLY FIXED PROFILE CIRCLE ================= */
         .profile-circle {
             width: 220px; 
             height: 220px; 
@@ -132,7 +140,7 @@
             background: var(--bg); 
             margin: 0 auto 20px auto; 
             box-shadow: var(--neon-shadow); 
-            transition: transform 0.3s;
+            transition: transform 0.35s var(--spring);
             position: relative; 
             overflow: hidden !important; 
             z-index: 10;
@@ -146,7 +154,7 @@
             display: block;
         }
         
-        .profile-circle:hover { transform: scale(1.05); }
+        .profile-circle:hover { transform: scale(1.08) rotate(3deg); }
 
         .js-tilt-glare, .js-tilt-glare-inner { border-radius: inherit !important; }
 
@@ -157,25 +165,25 @@
         .btn-group { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
         .btn {
             padding: 12px 30px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 1rem;
-            transition: 0.4s; backdrop-filter: blur(10px);
+            transition: 0.35s var(--spring); backdrop-filter: blur(10px);
         }
         .btn-call { background: rgba(0, 242, 254, 0.1); border: 2px solid var(--primary); color: var(--primary); }
-        .btn-call:hover { background: var(--primary); color: #000; box-shadow: var(--neon-shadow); transform: translateY(-3px); }
+        .btn-call:hover { background: var(--primary); color: #000; box-shadow: var(--neon-shadow); transform: translateY(-5px) scale(1.06) rotate(-2deg); }
         .btn-wp { background: rgba(37, 211, 102, 0.1); border: 2px solid #25d366; color: #25d366; }
-        .btn-wp:hover { background: #25d366; color: #000; box-shadow: 0 0 20px #25d366; transform: translateY(-3px); }
+        .btn-wp:hover { background: #25d366; color: #000; box-shadow: 0 0 20px #25d366; transform: translateY(-5px) scale(1.06) rotate(2deg); }
 
         /* ================= Sections Formatting ================= */
         .section-padding { padding: 100px 0; }
         .section-title { font-size: 3rem; margin-bottom: 50px; color: #fff; text-align: center; }
 
-        /* ================= Auto Slider Section ================= */
+        /* ================= Auto Slider Section (Snappier Speed) ================= */
         .slider-wrapper {
             width: 100vw; position: relative; margin-left: calc(-50vw + 50%);
             overflow: hidden; padding: 40px 0;
         }
         .slider-track {
             display: flex; gap: 30px; width: max-content;
-            animation: scrollSlider 45s linear infinite;
+            animation: scrollSlider 22s linear infinite;
         }
         .slider-wrapper:hover .slider-track { animation-play-state: paused; }
         
@@ -186,25 +194,24 @@
 
         .poster-card {
             width: 350px; height: 350px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
-            overflow: hidden; transition: all 0.3s; background: var(--glass); transform-style: preserve-3d; flex-shrink: 0;
+            overflow: hidden; transition: all 0.35s var(--spring); background: var(--glass); transform-style: preserve-3d; flex-shrink: 0;
         }
         .poster-card img { width: 100%; height: 100%; object-fit: cover; }
-        .poster-card:hover { border: 1px solid var(--neon-border); box-shadow: var(--neon-shadow); }
+        .poster-card:hover { border: 1px solid var(--neon-border); box-shadow: var(--neon-shadow); transform: translateY(-8px) scale(1.04); }
 
         .btn-drive {
             display: block; width: max-content; margin: 40px auto 0;
             background: rgba(255, 255, 255, 0.1); border: 2px solid #fff; color: #fff;
-            padding: 15px 40px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 1.1rem; transition: 0.4s;
+            padding: 15px 40px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 1.1rem; transition: 0.35s var(--spring);
         }
-        .btn-drive:hover { background: #fff; color: #000; box-shadow: 0 0 25px rgba(255,255,255,0.6); transform: translateY(-5px); }
+        .btn-drive:hover { background: #fff; color: #000; box-shadow: 0 0 25px rgba(255,255,255,0.6); transform: translateY(-6px) scale(1.06) rotate(-1.5deg); }
 
-        /* New Video Reel Button Style */
         .btn-video {
             display: block; width: max-content; margin: 20px auto 0;
             background: rgba(255, 0, 255, 0.1); border: 2px solid #ff00ff; color: #ff00ff;
-            padding: 15px 40px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 1.1rem; transition: 0.4s;
+            padding: 15px 40px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 1.1rem; transition: 0.35s var(--spring);
         }
-        .btn-video:hover { background: #ff00ff; color: #fff; box-shadow: 0 0 25px rgba(255, 0, 255, 0.8); transform: translateY(-5px); }
+        .btn-video:hover { background: #ff00ff; color: #fff; box-shadow: 0 0 25px rgba(255, 0, 255, 0.8); transform: translateY(-6px) scale(1.06) rotate(1.5deg); }
 
         /* Panels Styles */
         .glass-panel {
@@ -217,45 +224,467 @@
         .skill-card {
             background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255,255,255,0.1);
             border-radius: 15px; padding: 25px 20px; text-align: center; font-size: 1.2rem; font-weight: bold;
-            transition: all 0.3s; transform-style: preserve-3d;
+            transition: all 0.35s var(--spring); transform-style: preserve-3d;
         }
         .skill-card:hover {
             border: 1px solid var(--neon-border); background: rgba(0, 242, 254, 0.1);
             box-shadow: var(--neon-shadow); color: var(--primary);
+            transform: translateY(-8px) scale(1.06) rotate(-2deg);
         }
 
         .exp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-top: 30px; }
         .exp-card {
             background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 20px; padding: 35px 30px; transition: all 0.3s; transform-style: preserve-3d;
+            border-radius: 20px; padding: 35px 30px; transition: all 0.35s var(--spring); transform-style: preserve-3d;
         }
-        .exp-card:hover { border: 1px solid var(--neon-border); background: rgba(0, 242, 254, 0.05); box-shadow: var(--neon-shadow); }
+        .exp-card:hover { border: 1px solid var(--neon-border); background: rgba(0, 242, 254, 0.05); box-shadow: var(--neon-shadow); transform: translateY(-8px) scale(1.02); }
         .exp-card h3 { font-size: 1.5rem; margin-bottom: 10px; color: #fff; }
         .exp-card .company { color: var(--primary); font-weight: bold; margin-bottom: 20px; font-size: 1.1rem; }
         .exp-card ul { color: #cbd5e1; padding-left: 20px; line-height: 1.8; }
         .exp-card li { margin-bottom: 8px; }
 
-        /* Floating WA */
+        /* ================= Funny & Bouncy Client Reviews Section ================= */
+        .reviews-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .rating-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 50px;
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid rgba(0, 242, 254, 0.45);
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            box-shadow: 0 0 18px rgba(0, 242, 254, 0.2);
+            animation: floatBadge 2.2s ease-in-out infinite;
+        }
+        @keyframes floatBadge {
+            0%, 100% { transform: translateY(0) rotate(-1deg); }
+            50% { transform: translateY(-5px) rotate(1.5deg); }
+        }
+
+        .review-spotlight {
+            position: relative;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(0, 242, 254, 0.04));
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            border-radius: 24px;
+            padding: 42px 55px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45), inset 0 0 30px rgba(0, 242, 254, 0.05);
+            transition: transform 0.35s var(--spring), border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .review-spotlight:hover {
+            border-color: var(--neon-border);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6), 0 0 35px rgba(0, 242, 254, 0.25);
+        }
+
+        .funny-emoji-float {
+            position: absolute;
+            top: 18px;
+            right: 26px;
+            font-size: 2.8rem;
+            pointer-events: none;
+            user-select: none;
+            filter: drop-shadow(0 0 12px rgba(0, 242, 254, 0.45));
+            animation: funnyEmojiDance 1.6s var(--spring) infinite;
+        }
+        @keyframes funnyEmojiDance {
+            0%, 100% { transform: translateY(0) rotate(-8deg) scale(1); }
+            35% { transform: translateY(-10px) rotate(12deg) scale(1.18); }
+            70% { transform: translateY(2px) rotate(-5deg) scale(0.95); }
+        }
+
+        .review-slide-content {
+            position: relative;
+            z-index: 2;
+            min-height: 195px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .review-funny-in {
+            animation: funnyBounceIn 0.55s var(--spring) forwards;
+        }
+        @keyframes funnyBounceIn {
+            0%   { opacity: 0; transform: scale(0.8) translateY(30px) rotate(-3.5deg); }
+            55%  { opacity: 1; transform: scale(1.03) translateY(-6px) rotate(1.5deg); }
+            80%  { transform: scale(0.98) translateY(2px) rotate(-0.8deg); }
+            100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+        }
+
+        .review-top-row {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-right: 55px;
+        }
+        .review-stars {
+            display: flex;
+            gap: 5px;
+            font-size: 1.35rem;
+            color: #fbbf24;
+            text-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+        }
+        .star-pop {
+            display: inline-block;
+            opacity: 0;
+            animation: starBoing 0.45s var(--spring) forwards;
+        }
+        @keyframes starBoing {
+            0% { opacity: 0; transform: scale(0) rotate(-60deg) translateY(10px); }
+            65% { opacity: 1; transform: scale(1.45) rotate(15deg) translateY(-5px); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg) translateY(0); }
+        }
+
+        .review-funny-tag {
+            padding: 5px 14px;
+            border-radius: 20px;
+            background: linear-gradient(90deg, rgba(0, 242, 254, 0.16), rgba(255, 0, 255, 0.14));
+            border: 1px solid rgba(0, 242, 254, 0.45);
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            animation: tagWiggle 2.4s ease-in-out infinite;
+        }
+        @keyframes tagWiggle {
+            0%, 100% { transform: rotate(-1.5deg) scale(1); }
+            50% { transform: rotate(2deg) scale(1.05); }
+        }
+
+        .review-quote-text {
+            font-size: 1.3rem;
+            line-height: 1.7;
+            color: #f1f5f9;
+            font-weight: 300;
+            margin-bottom: 26px;
+        }
+
+        .review-author-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .review-author-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .review-avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #030712;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 0 18px rgba(0, 242, 254, 0.6);
+            flex-shrink: 0;
+            animation: jellyWobble 0.7s ease;
+        }
+        .review-avatar:hover {
+            animation: jellyWobble 0.6s ease infinite;
+        }
+        @keyframes jellyWobble {
+            0% { transform: scale(1, 1); }
+            25% { transform: scale(1.22, 0.8); }
+            45% { transform: scale(0.84, 1.18); }
+            65% { transform: scale(1.1, 0.92); }
+            85% { transform: scale(0.96, 1.04); }
+            100% { transform: scale(1, 1); }
+        }
+
+        .review-author-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .review-author-role {
+            font-size: 0.92rem;
+            color: var(--primary);
+        }
+
+        .review-controls {
+            display: flex;
+            gap: 12px;
+        }
+        .review-nav-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.28s var(--spring);
+            backdrop-filter: blur(10px);
+        }
+        .review-nav-btn:hover {
+            background: var(--primary);
+            color: #030712;
+            border-color: var(--primary);
+            box-shadow: var(--neon-shadow);
+            transform: scale(1.18) rotate(8deg);
+        }
+        .review-nav-btn:active {
+            transform: scale(0.88);
+        }
+
+        .review-progress-track {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .review-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary), #ff00ff);
+            box-shadow: 0 0 12px var(--primary);
+        }
+        .review-progress-fill.running {
+            animation: reviewProgress 3.8s linear forwards;
+        }
+        .review-spotlight:hover .review-progress-fill.running {
+            animation-play-state: paused;
+        }
+        @keyframes reviewProgress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        .review-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-top: 24px;
+        }
+        .client-pill {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.32s var(--spring);
+            text-align: left;
+            color: #cbd5e1;
+        }
+        .client-pill:hover {
+            background: rgba(0, 242, 254, 0.09);
+            border-color: rgba(0, 242, 254, 0.45);
+            transform: translateY(-5px) scale(1.04) rotate(-1.5deg);
+        }
+        .client-pill.active {
+            background: rgba(0, 242, 254, 0.14);
+            border-color: var(--primary);
+            box-shadow: 0 0 22px rgba(0, 242, 254, 0.3);
+            color: #fff;
+            transform: translateY(-3px) scale(1.03);
+        }
+        .pill-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+            transition: 0.3s var(--spring);
+        }
+        .client-pill.active .pill-badge {
+            background: var(--primary);
+            color: #030712;
+            transform: rotate(10deg) scale(1.1);
+        }
+        .pill-meta { overflow: hidden; }
+        .pill-brand {
+            font-weight: 700;
+            font-size: 0.92rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .pill-tag {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .burst-particle {
+            position: absolute;
+            pointer-events: none;
+            font-size: 1.1rem;
+            z-index: 20;
+            animation: particleFly 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes particleFly {
+            0% { opacity: 1; transform: translate(0, 0) scale(0.5) rotate(0deg); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(var(--rot)); }
+        }
+
+        /* ================= Mini Song Player (Compact Height, Wider, Stacked) ================= */
+        .music-player-btn {
+            position: fixed;
+            bottom: 26px;
+            left: 26px;
+            min-width: 162px;
+            max-width: 215px;
+            height: 40px;
+            padding: 4px 12px 4px 8px;
+            border-radius: 50px;
+            background: rgba(3, 7, 18, 0.85);
+            backdrop-filter: blur(15px);
+            border: 1.5px solid rgba(0, 242, 254, 0.4);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            z-index: 1000;
+            box-shadow: 0 4px 18px rgba(0, 242, 254, 0.22);
+            transition: all 0.32s var(--spring);
+            text-align: left;
+        }
+        .music-player-btn:hover {
+            border-color: var(--primary);
+            box-shadow: var(--neon-shadow);
+            transform: translateY(-3px) scale(1.04);
+        }
+        .music-player-btn.playing {
+            background: rgba(0, 242, 254, 0.14);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.45);
+        }
+        .music-icon-circle {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #030712;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+            transition: transform 0.3s var(--spring);
+        }
+        .music-player-btn.playing .music-icon-circle {
+            animation: spinSlow 4s linear infinite;
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .music-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+        .music-song-name {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .music-bottom-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .eq-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 8px;
+        }
+        .eq-bar {
+            width: 2px;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--primary);
+            opacity: 0.7;
+        }
+        .music-player-btn.playing .eq-bar {
+            opacity: 1;
+            animation: eqMiniJump 0.55s ease-in-out infinite alternate;
+        }
+        .music-player-btn.playing .eq-bar:nth-child(1) { animation-delay: 0.00s; }
+        .music-player-btn.playing .eq-bar:nth-child(2) { animation-delay: 0.14s; }
+        .music-player-btn.playing .eq-bar:nth-child(3) { animation-delay: 0.28s; }
+        .music-player-btn.playing .eq-bar:nth-child(4) { animation-delay: 0.08s; }
+        .music-player-btn.playing .eq-bar:nth-child(5) { animation-delay: 0.22s; }
+        @keyframes eqMiniJump {
+            0% { height: 2px; }
+            100% { height: 8px; }
+        }
+        .music-state-label {
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--primary);
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        /* Floating WA (Bouncy) */
         .floating-wa {
-            position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px;
+            position: fixed; bottom: 26px; right: 26px; width: 58px; height: 58px;
             background-color: #25d366; border-radius: 50%; display: flex;
             justify-content: center; align-items: center; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
-            z-index: 1000; transition: all 0.3s ease; animation: pulse-green 2s infinite;
+            z-index: 1000; transition: all 0.3s var(--spring); animation: pulse-green 1.8s infinite;
         }
-        .floating-wa svg { width: 32px; height: 32px; fill: white; }
+        .floating-wa:hover {
+            transform: scale(1.15) rotate(12deg);
+        }
+        .floating-wa svg { width: 30px; height: 30px; fill: white; }
         @keyframes pulse-green {
-            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); transform: translateY(0); }
+            50% { transform: translateY(-5px); }
             70% { box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); transform: translateY(0); }
         }
 
         footer { text-align: center; padding: 40px 0; color: #64748b; border-top: 1px solid rgba(255,255,255,0.05); }
 
         /* ================= MOBILE RESPONSIVENESS FIXES ================= */
         @media (max-width: 768px) {
-            .navbar { padding: 12px 20px; width: 85%; }
-            .nav-logo { font-size: 1.3rem; margin: 0 auto; }
-            .nav-links { display: none; }
+            .navbar { padding: 5px 10px; top: 10px; width: max-content; max-width: 95vw; }
+            .nav-links { gap: 2px; }
+            .nav-links li a { font-size: 0.66rem; padding: 4px 6px; }
             
             .cover-video-container { height: 30vh; }
             
@@ -290,15 +719,30 @@
             .exp-card { padding: 25px 20px; }
             .exp-card h3 { font-size: 1.3rem; }
             .exp-card .company { font-size: 1rem; }
+
+            /* Reviews responsive */
+            .review-spotlight { padding: 26px 18px; }
+            .funny-emoji-float { font-size: 2rem; top: 14px; right: 14px; }
+            .review-quote-text { font-size: 1.05rem; margin-bottom: 20px; }
+            .review-selector-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .client-pill { padding: 10px; gap: 8px; }
+            .pill-badge { width: 30px; height: 30px; font-size: 0.85rem; }
+
+            .music-player-btn { bottom: 18px; left: 16px; min-width: 142px; max-width: 175px; height: 38px; padding: 4px 10px 4px 7px; }
+            .music-icon-circle { width: 22px; height: 22px; font-size: 0.58rem; }
+            .music-song-name { font-size: 0.62rem; }
             
-            .floating-wa { width: 50px; height: 50px; bottom: 20px; right: 20px; }
-            .floating-wa svg { width: 26px; height: 26px; }
+            .floating-wa { width: 48px; height: 48px; bottom: 18px; right: 16px; }
+            .floating-wa svg { width: 24px; height: 24px; }
             
             .btn-drive, .btn-video { font-size: 1rem; padding: 12px 30px; }
         }
     </style>
 </head>
 <body id="home">
+
+    <!-- Theme-Based Background Music Audio -->
+    <audio id="bgMusic" autoplay loop preload="auto"></audio>
 
     <div id="cursor"></div>
     <div id="cursor-follower"></div>
@@ -310,13 +754,13 @@
     </div>
 
     <nav class="navbar">
-        <a href="#home" class="nav-logo">SR.</a>
         <ul class="nav-links">
             <li><a href="#home">Home</a></li>
-            <li><a href="#work">Previous Work</a></li>
+            <li><a href="#work">Work</a></li>
             <li><a href="#about">About</a></li>
             <li><a href="#skills">Skills</a></li>
             <li><a href="#experience">Experience</a></li>
+            <li><a href="#reviews">Reviews</a></li>
             <li><a href="#contact">Contact</a></li>
         </ul>
     </nav>
@@ -414,7 +858,51 @@
                 </div>
             </div>
         </section>
+
+        <!-- ================= Funny & Bouncy Client Feedback Section ================= -->
+        <section id="reviews" class="glass-panel">
+            <div class="reviews-header">
+                <div class="rating-badge">
+                    <span>🤩</span>
+                    <span>5.0 ★ 100% Happy Clients!</span>
+                </div>
+                <h2 style="color: var(--primary); margin-bottom: 8px; font-size: 2.5rem;">Client Feedback</h2>
+                <p style="color: #94a3b8;">Real vibes &amp; honest reactions from awesome brands</p>
+            </div>
+
+            <div class="review-spotlight" id="reviewSpotlight">
+                <div class="funny-emoji-float" id="funnyEmojiFloat">🤩</div>
+                <div class="review-slide-content" id="reviewSlideContent">
+                    <!-- Injected by JavaScript -->
+                </div>
+                <div class="review-progress-track">
+                    <div class="review-progress-fill" id="reviewProgressFill"></div>
+                </div>
+            </div>
+
+            <div class="review-selector-grid" id="reviewSelectorGrid">
+                <!-- Clickable client pills injected by JavaScript -->
+            </div>
+        </section>
     </div>
+
+    <!-- Compact Mini Song Player (Song Name on Top, Mini Equalizer Below) -->
+    <button class="music-player-btn" id="musicToggleBtn" type="button" aria-label="Toggle Background Music">
+        <span class="music-icon-circle" id="musicIconCircle">▶</span>
+        <span class="music-info">
+            <span class="music-song-name" id="musicSongName">🎧 Midnight Chill</span>
+            <span class="music-bottom-row">
+                <span class="eq-bars" aria-hidden="true">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                </span>
+                <span class="music-state-label" id="musicStatusText">Auto</span>
+            </span>
+        </span>
+    </button>
 
     <a href="https://wa.me/919932593523?text=Hi%20is%20this%20Swarab%20?" target="_blank" class="floating-wa">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
@@ -427,23 +915,6 @@
     </footer>
 
     <script>
-        // Custom Cursor - Only runs if cursor elements are visible (desktop)
-        const cursor = document.getElementById('cursor');
-        const follower = document.getElementById('cursor-follower');
-        
-        if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-            document.addEventListener('mousemove', (e) => {
-                cursor.style.left = e.clientX - 5 + 'px'; cursor.style.top = e.clientY - 5 + 'px';
-                follower.style.left = e.clientX - 18 + 'px'; follower.style.top = e.clientY - 18 + 'px';
-            });
-
-            const hoverElements = document.querySelectorAll('a, .btn, .poster-card, .skill-card, .exp-card, .floating-wa');
-            hoverElements.forEach(el => {
-                el.addEventListener('mouseenter', () => { follower.style.transform = 'scale(2)'; follower.style.borderColor = 'rgba(0,242,254,0.5)'; });
-                el.addEventListener('mouseleave', () => { follower.style.transform = 'scale(1)'; follower.style.borderColor = 'var(--primary)'; });
-            });
-        }
-
         // Generate Slider with 1.png to 24.png
         const sliderTrack = document.getElementById('sliderTrack');
         let slidesHTML = '';
@@ -458,6 +929,507 @@
             slidesHTML += `<div class="poster-card tilt-item" data-tilt data-tilt-glare data-tilt-max-glare="0.6" data-tilt-scale="1.05"><img src="${i}.png" alt="Clone ${i}"></div>`;
         }
         sliderTrack.innerHTML = slidesHTML;
+
+        // ================= Funny & Bouncy Client Reviews Logic =================
+        const reviewsData = [
+            {
+                initials: "MT",
+                emoji: "🥛",
+                funnyTag: "🤩 Client Fida!",
+                name: "Matrim Dairy",
+                role: "Fresh Milk & Paneer Brand, Malda",
+                service: "Packaging & Social Ads",
+                stars: 5,
+                quote: "Swarab made our milk bottles & paneer packets look so tasty that people almost tried to eat the phone screen! Engagement jumped like crazy!"
+            },
+            {
+                initials: "CH",
+                emoji: "🏠",
+                funnyTag: "🔥 Super Hit Ads!",
+                name: "Clido Home",
+                role: "Interior & Architecture Studio",
+                service: "Digital Campaign Creatives",
+                stars: 5,
+                quote: "Clean layouts, zero headache, and superfast delivery! Our interior ads looked so classy that inquiries started pouring in right away."
+            },
+            {
+                initials: "TT",
+                emoji: "🎓",
+                funnyTag: "⚡ 100% Paisa Vasool!",
+                name: "Tutorete",
+                role: "Online Exam Prep Platform",
+                service: "EdTech Ad Series",
+                stars: 5,
+                quote: "Whether it's Bengali Constable ads or Bank Exam posters, Swarab always nails the exact vibe. Fast, creative, and totally reliable!"
+            },
+            {
+                initials: "BM",
+                emoji: "🍗",
+                funnyTag: "😋 Mouth-Watering!",
+                name: "BM Grand Hotel & Resort",
+                role: "Hospitality & Dining, Malda",
+                service: "Print & Event Flyers",
+                stars: 5,
+                quote: "Our Pre-Puja Feast flyers looked dangerously delicious! Guests kept asking for those exact kebab platters all week long."
+            },
+            {
+                initials: "AZ",
+                emoji: "🚀",
+                funnyTag: "🤯 Mind-Blowing!",
+                name: "Alphazed Media & Marketing",
+                role: "Digital Agency, Kaliachak",
+                service: "Ad Creatives & Reels",
+                stars: 5,
+                quote: "Tight deadline? No tension when Swarab is on the team! His catchy posters and motion reels grab attention in 1 second flat."
+            },
+            {
+                initials: "ME",
+                emoji: "🎯",
+                funnyTag: "💯 Full Marks!",
+                name: "Med Edu Cast",
+                role: "Academic Counseling & Open Schooling",
+                service: "Admission Graphics",
+                stars: 5,
+                quote: "He turns boring admission details into eye-catching visual magic. Students actually stop scrolling to read our posts now!"
+            }
+        ];
+
+        let currentReview = 0;
+        let reviewTimer = null;
+        const REVIEW_INTERVAL = 3800;
+
+        const slideContentEl = document.getElementById('reviewSlideContent');
+        const selectorGridEl = document.getElementById('reviewSelectorGrid');
+        const progressFillEl = document.getElementById('reviewProgressFill');
+        const spotlightEl = document.getElementById('reviewSpotlight');
+        const funnyEmojiEl = document.getElementById('funnyEmojiFloat');
+
+        function spawnFunnyBurst() {
+            const icons = ['✨', '⚡', '🔥', '★', '💥', '🎉'];
+            for (let i = 0; i < 10; i++) {
+                const p = document.createElement('span');
+                p.className = 'burst-particle';
+                p.textContent = icons[Math.floor(Math.random() * icons.length)];
+                p.style.left = (25 + Math.random() * 50) + '%';
+                p.style.top = (25 + Math.random() * 50) + '%';
+                p.style.setProperty('--tx', (Math.random() * 180 - 90) + 'px');
+                p.style.setProperty('--ty', (Math.random() * 140 - 90) + 'px');
+                p.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg');
+                spotlightEl.appendChild(p);
+                setTimeout(() => p.remove(), 750);
+            }
+        }
+
+        function renderSelectorPills() {
+            selectorGridEl.innerHTML = reviewsData.map((item, idx) => `
+                <button class="client-pill ${idx === currentReview ? 'active' : ''}" data-index="${idx}" type="button">
+                    <div class="pill-badge">${item.emoji}</div>
+                    <div class="pill-meta">
+                        <div class="pill-brand">${item.name}</div>
+                        <div class="pill-tag">${item.service}</div>
+                    </div>
+                </button>
+            `).join('');
+
+            selectorGridEl.querySelectorAll('.client-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    spawnFunnyBurst();
+                    goToReview(parseInt(btn.getAttribute('data-index'), 10));
+                });
+            });
+        }
+
+        function restartProgressBar() {
+            progressFillEl.classList.remove('running');
+            void progressFillEl.offsetWidth;
+            progressFillEl.classList.add('running');
+        }
+
+        function renderReview(index) {
+            const item = reviewsData[index];
+            funnyEmojiEl.textContent = item.emoji;
+
+            let starsHTML = '';
+            for (let s = 0; s < item.stars; s++) {
+                starsHTML += `<span class="star-pop" style="animation-delay: ${s * 75}ms">★</span>`;
+            }
+
+            slideContentEl.classList.remove('review-funny-in');
+            void slideContentEl.offsetWidth;
+            slideContentEl.classList.add('review-funny-in');
+
+            slideContentEl.innerHTML = `
+                <div>
+                    <div class="review-top-row">
+                        <div class="review-stars" aria-label="${item.stars} out of 5 stars">${starsHTML}</div>
+                        <span class="review-funny-tag">${item.funnyTag}</span>
+                    </div>
+                    <p class="review-quote-text">“${item.quote}”</p>
+                </div>
+                <div class="review-author-row">
+                    <div class="review-author-info">
+                        <div class="review-avatar">${item.initials}</div>
+                        <div>
+                            <div class="review-author-name">${item.name}</div>
+                            <div class="review-author-role">${item.role}</div>
+                        </div>
+                    </div>
+                    <div class="review-controls">
+                        <button class="review-nav-btn" id="prevReviewBtn" aria-label="Previous Review" type="button">‹</button>
+                        <button class="review-nav-btn" id="nextReviewBtn" aria-label="Next Review" type="button">›</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('prevReviewBtn').addEventListener('click', () => {
+                spawnFunnyBurst();
+                goToReview((currentReview - 1 + reviewsData.length) % reviewsData.length);
+            });
+            document.getElementById('nextReviewBtn').addEventListener('click', () => {
+                spawnFunnyBurst();
+                goToReview((currentReview + 1) % reviewsData.length);
+            });
+
+            renderSelectorPills();
+            restartProgressBar();
+            bindCursorHoverEvents();
+        }
+
+        function startAutoPlay() {
+            clearInterval(reviewTimer);
+            reviewTimer = setInterval(() => {
+                currentReview = (currentReview + 1) % reviewsData.length;
+                renderReview(currentReview);
+            }, REVIEW_INTERVAL);
+        }
+
+        function goToReview(index) {
+            currentReview = index;
+            renderReview(currentReview);
+            startAutoPlay();
+        }
+
+        spotlightEl.addEventListener('mouseenter', () => clearInterval(reviewTimer));
+        spotlightEl.addEventListener('mouseleave', () => {
+            restartProgressBar();
+            startAutoPlay();
+        });
+
+        let touchStartX = 0;
+        spotlightEl.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        spotlightEl.addEventListener('touchend', (e) => {
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diff) > 45) {
+                spawnFunnyBurst();
+                if (diff < 0) {
+                    goToReview((currentReview + 1) % reviewsData.length);
+                } else {
+                    goToReview((currentReview - 1 + reviewsData.length) % reviewsData.length);
+                }
+            }
+        }, { passive: true });
+
+        // ================= Theme-Based Autoplay Music System =================
+        const musicThemes = [
+            {
+                id: "christmas",
+                name: "🎄 Christmas Vibes",
+                src: "christmas.mp3",
+                synthType: "christmas",
+                startMonth: 12, startDay: 10,
+                endMonth: 12, endDay: 31
+            },
+            {
+                id: "newyear",
+                name: "🎆 New Year Glow",
+                src: "newyear.mp3",
+                synthType: "chill",
+                startMonth: 1, startDay: 1,
+                endMonth: 1, endDay: 5
+            }
+            // Add more festivals anytime:
+            // ,{
+            //     id: "puja",
+            //     name: "🪔 Puja Festive",
+            //     src: "puja.mp3",
+            //     synthType: "chill",
+            //     startMonth: 10, startDay: 1,
+            //     endMonth: 10, endDay: 15
+            // }
+        ];
+
+        const defaultMusicTheme = {
+            id: "default",
+            name: "🎧 Midnight Chill",
+            src: "bgm.mp3",
+            synthType: "chill"
+        };
+
+        function getActiveMusicTheme() {
+            const today = new Date();
+            const m = today.getMonth() + 1;
+            const d = today.getDate();
+            const mmdd = m * 100 + d;
+
+            for (const theme of musicThemes) {
+                const start = theme.startMonth * 100 + theme.startDay;
+                const end = theme.endMonth * 100 + theme.endDay;
+                if (start <= end) {
+                    if (mmdd >= start && mmdd <= end) return theme;
+                } else {
+                    if (mmdd >= start || mmdd <= end) return theme;
+                }
+            }
+            return defaultMusicTheme;
+        }
+
+        const activeTheme = getActiveMusicTheme();
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggleBtn = document.getElementById('musicToggleBtn');
+        const musicSongName = document.getElementById('musicSongName');
+        const musicStatusText = document.getElementById('musicStatusText');
+        const musicIconCircle = document.getElementById('musicIconCircle');
+
+        bgMusic.src = activeTheme.src;
+        bgMusic.volume = 0.35;
+        musicSongName.textContent = activeTheme.name;
+
+        let isMusicPlaying = false;
+        let userPausedMusic = false;
+        let useSynthFallback = false;
+        let audioCtx = null;
+        let synthInterval = null;
+
+        bgMusic.addEventListener('error', () => {
+            useSynthFallback = true;
+            if (!userPausedMusic && !isMusicPlaying) {
+                tryAutoStartMusic();
+            }
+        });
+
+        function updateMusicUI(playing, waitingGesture = false) {
+            isMusicPlaying = playing;
+            if (playing) {
+                musicToggleBtn.classList.add('playing');
+                musicStatusText.textContent = 'Playing';
+                musicIconCircle.textContent = '❚❚';
+            } else {
+                musicToggleBtn.classList.remove('playing');
+                musicStatusText.textContent = waitingGesture ? 'Tap Screen' : 'Paused';
+                musicIconCircle.textContent = '▶';
+            }
+        }
+
+        function startThemeSynth() {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+
+            if (audioCtx.state !== 'running') {
+                return false; // Browser still blocking until first gesture
+            }
+
+            if (synthInterval) return true;
+
+            if (activeTheme.synthType === 'christmas') {
+                const melody = [
+                    [659.25, 0.35], [659.25, 0.35], [659.25, 0.7],
+                    [659.25, 0.35], [659.25, 0.35], [659.25, 0.7],
+                    [659.25, 0.35], [783.99, 0.35], [523.25, 0.5], [587.33, 0.25], [659.25, 1.0],
+                    [698.46, 0.35], [698.46, 0.35], [698.46, 0.45], [698.46, 0.25],
+                    [698.46, 0.35], [659.25, 0.35], [659.25, 0.35], [659.25, 0.25],
+                    [659.25, 0.35], [587.33, 0.35], [587.33, 0.35], [659.25, 0.35], [587.33, 0.6], [783.99, 0.8]
+                ];
+                let idx = 0;
+
+                const scheduleNextNote = () => {
+                    if (!isMusicPlaying || !audioCtx || audioCtx.state !== 'running') return;
+                    const [freq, dur] = melody[idx % melody.length];
+                    idx++;
+
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.04, now + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.9);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + dur);
+
+                    synthInterval = setTimeout(scheduleNextNote, dur * 1000);
+                };
+                scheduleNextNote();
+            } else {
+                const chords = [
+                    [261.63, 329.63, 392.00, 493.88],
+                    [220.00, 261.63, 329.63, 392.00],
+                    [174.61, 220.00, 261.63, 329.63],
+                    [196.00, 246.94, 293.66, 329.63]
+                ];
+                let step = 0;
+
+                const playChord = () => {
+                    if (!isMusicPlaying || !audioCtx || audioCtx.state !== 'running') return;
+                    const now = audioCtx.currentTime;
+                    const notes = chords[step % chords.length];
+                    step++;
+
+                    notes.forEach((freq) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now);
+
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.exponentialRampToValueAtTime(0.025, now + 0.8);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 3.2);
+                    });
+                };
+
+                playChord();
+                synthInterval = setInterval(playChord, 3000);
+            }
+            return true;
+        }
+
+        function stopThemeSynth() {
+            clearInterval(synthInterval);
+            clearTimeout(synthInterval);
+            synthInterval = null;
+            if (audioCtx && audioCtx.state === 'running') {
+                audioCtx.suspend();
+            }
+        }
+
+        async function playBackgroundMusic() {
+            if (useSynthFallback) {
+                isMusicPlaying = true;
+                const started = startThemeSynth();
+                if (started) {
+                    updateMusicUI(true);
+                    return true;
+                } else {
+                    isMusicPlaying = false;
+                    updateMusicUI(false, true);
+                    return false;
+                }
+            }
+
+            try {
+                bgMusic.muted = false;
+                bgMusic.volume = 0.35;
+                await bgMusic.play();
+                updateMusicUI(true);
+                return true;
+            } catch (err) {
+                if (bgMusic.error || bgMusic.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+                    useSynthFallback = true;
+                    return playBackgroundMusic();
+                }
+                // Autoplay blocked by browser: pre-start silently muted so first tap unmutes instantly!
+                try {
+                    bgMusic.muted = true;
+                    await bgMusic.play();
+                } catch (e) {}
+                updateMusicUI(false, true);
+                return false;
+            }
+        }
+
+        function pauseBackgroundMusic() {
+            updateMusicUI(false, false);
+            bgMusic.pause();
+            stopThemeSynth();
+        }
+
+        function removeUnlockListeners() {
+            ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(evt => {
+                window.removeEventListener(evt, unlockAudioOnFirstGesture, true);
+            });
+        }
+
+        async function unlockAudioOnFirstGesture(e) {
+            if (userPausedMusic || isMusicPlaying) return;
+            // Let the music button's own click handler toggle it cleanly
+            if (e.target && e.target.closest && e.target.closest('#musicToggleBtn')) return;
+
+            const success = await playBackgroundMusic();
+            if (success) {
+                removeUnlockListeners();
+            }
+        }
+
+        function tryAutoStartMusic() {
+            playBackgroundMusic().then((started) => {
+                if (started) {
+                    removeUnlockListeners();
+                }
+            });
+        }
+
+        ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(evt => {
+            window.addEventListener(evt, unlockAudioOnFirstGesture, { capture: true, passive: true });
+        });
+
+        musicToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isMusicPlaying) {
+                userPausedMusic = true;
+                pauseBackgroundMusic();
+            } else {
+                userPausedMusic = false;
+                playBackgroundMusic().then((started) => {
+                    if (started) removeUnlockListeners();
+                });
+            }
+        });
+
+        // Attempt automatic playback immediately on page load
+        window.addEventListener('DOMContentLoaded', tryAutoStartMusic);
+        tryAutoStartMusic();
+
+        // Custom Cursor - Only runs if cursor elements are visible (desktop)
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        const isDesktopPointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+        if (isDesktopPointer) {
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX - 5 + 'px'; cursor.style.top = e.clientY - 5 + 'px';
+                follower.style.left = e.clientX - 18 + 'px'; follower.style.top = e.clientY - 18 + 'px';
+            });
+        }
+
+        function bindCursorHoverEvents() {
+            if (!isDesktopPointer) return;
+            const hoverElements = document.querySelectorAll('a, button, .btn, .poster-card, .skill-card, .exp-card, .floating-wa, .client-pill, .review-nav-btn, .music-player-btn');
+            hoverElements.forEach(el => {
+                if (el.dataset.cursorBound) return;
+                el.dataset.cursorBound = "true";
+                el.addEventListener('mouseenter', () => { follower.style.transform = 'scale(2)'; follower.style.borderColor = 'rgba(0,242,254,0.5)'; });
+                el.addEventListener('mouseleave', () => { follower.style.transform = 'scale(1)'; follower.style.borderColor = 'var(--primary)'; });
+            });
+        }
+
+        // Initialize Reviews & Cursor
+        renderReview(currentReview);
+        startAutoPlay();
+        bindCursorHoverEvents();
 
         // Initialize Tilt only for larger screens to avoid mobile jitter
         if (window.innerWidth > 768) {
